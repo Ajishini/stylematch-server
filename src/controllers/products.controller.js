@@ -1,27 +1,35 @@
-const productService = require("../services/products.service")
+const productService = require("../services/products.service");
 
 exports.createProduct = async (req, res) => {
-    const products = req.body;
+    try{
+        const products = req.body;
 
-    const newProducts = [];
+        const newProducts = [];
 
-    for (const product of products) {
+        for (const product of products) {
 
-        if (product.name.trim().length == 0) {
-            return res.json({
-                success: false,
-                message: "Enter a valid product name"
-            });
+            if (product.name.trim().length == 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Enter a valid product name"
+                });
+            }
+
+            const newProduct = await productService.createProduct(product);
+            newProducts.push(newProduct);
         }
+        res.status(201).json({
+            success: true,
+            product: newProducts,
+        });
 
-        const newProduct = await productService.createProduct(product);
-        newProducts.push(newProduct);
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: "Unable to create products"
+        });
     }
-    res.json({
-        success: true,
-        product: newProducts,
-    });
-}
+};
 
 exports.findProduct = async (req, res) => {
     try {
@@ -30,65 +38,120 @@ exports.findProduct = async (req, res) => {
         const category = req.query.category;
 
         const products = await productService.findProduct(limit, search, category)
-        res.json({
+        res.status(200).json({
             sucess: true,
             data: products
         });
     }
     catch (err) {
-        console.log(err);
         res.status(500).json({
             success: false,
             message: "Unable to fetch products"
         });
     }
-}
-
-    exports.updateProduct = async (req, res) => {
+};
+    
+exports.updateProduct = async (req, res) => {
+    try{
         const id = req.params.id;
         const product = req.body;
 
         if (product.name.trim().length == 0) {
-            res.json({
+            res.status(400).json({
                 success: false,
                 message: "Enter a valid product name"
             });
         }
 
         if (product.size.length == 0) {
-            res.json({
+            res.status(400).json({
                 success: false,
                 message: "Enter a valid product size"
             });
         }
 
         if (product.description.trim().length == 0) {
-            res.json({
+            res.status(400).json({
                 success: false,
                 message: "Enter a valid product description"
             });
         }
 
         const updatedProduct = await productService.updateProduct(id, product);
-        res.json({
+
+        if (!updatedProduct) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found"
+            });
+        }
+
+        res.status(200).json({
             success: true,
             message: "Product updated successfully",
             data: updatedProduct
         });
-    }
-
-    exports.deleteProduct = async (req, res) => {
-        const id = req.params.id;
-        const deleteproduct = await productService.deleteProduct(id)
-        res.json({
-            data: deleteproduct
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update product"
         });
     }
+};
 
-    exports.findProductById = async (req, res) => {
+exports.deleteProduct = async (req, res) => {
+    try {
         const id = req.params.id;
-        const product = await productService.findProductById(id)
-        res.json({
+
+        const deletedProduct = await productService.deleteProduct(id);
+
+        if (!deletedProduct) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Product deleted successfully",
+            data: deletedProduct
+        });
+
+    } catch (err) {
+        console.log("Delete product error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete product"
+        });
+    }
+};
+
+exports.findProductById = async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        const product = await productService.findProductById(id);
+
+        if (!product) {
+            return res.status(404).json({
+                success: false,
+                message: "Product not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
             data: product
         });
+
+    } catch (err) {
+        console.log("Find product by ID error:", err);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch product"
+        });
     }
+};

@@ -29,12 +29,11 @@ app.use("/api/orders", orderRouter);
 mongoose.connect(MONGODB_URL)
 .then(() => {
     console.log("Database connected successfully");
+
+    app.listen( 8000, () => {
+        console.log("server connected to listen on port:8000");
+    });
 })
 .catch((err) => {
-    console.log(err);
-    console.log("Error while connected to database");
-});
-
-app.listen( 8000, () => {
-    console.log("server connected to listen on port:8000");
+    console.log("Error while connected to database", err);
 });

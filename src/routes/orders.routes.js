@@ -7,7 +7,7 @@ const { verify } = require("../utils/verify");
 orderRouter.post("/", verify, createOrder);
 orderRouter.get("/", verify, findOrders);
 orderRouter.get("/:id", verify, findOrderById);
-orderRouter.put("/:id", verify, updatePaymentStatus)
+orderRouter.put("/:id", verify, updatePaymentStatus);
 orderRouter.delete("/:id", verify, cancelOrder);
 
 module.exports = orderRouter;

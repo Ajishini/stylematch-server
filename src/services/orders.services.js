@@ -1,6 +1,5 @@
 const OrderModel = require("../models/orders.model");
 const CartModel = require("../models/cart.model");
-const ProductModel = require("../models/products.model");
 
 exports.createOrder = async (userId, contactDetails, shippingAddress) => {
 
@@ -47,25 +46,28 @@ exports.createOrder = async (userId, contactDetails, shippingAddress) => {
     });
 
     return newOrder;
-}
+};
 
 exports.findOrders = async (userId) => {
+
     const orders = await OrderModel.find({ user: userId })
         .populate("items.product");
 
     return orders;
-}
+};
 
 exports.findOrderById = async (userId, orderId) => {
+
     const order = await OrderModel.findOne({
         _id: orderId,
         user: userId
     }).populate("items.product");
 
     return order;
-}
+};
 
 exports.cancelOrder = async (userId, orderId) => {
+
     const order = await OrderModel.findOne({
         _id: orderId,
         user: userId
@@ -80,7 +82,7 @@ exports.cancelOrder = async (userId, orderId) => {
     await order.save();
 
     return order;
-}
+};
 
 exports.updatePaymentStatus = async (userId, orderId) => {
         const order = await OrderModel.findOne({

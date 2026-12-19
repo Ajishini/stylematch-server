@@ -1,93 +1,139 @@
-const ordersService = require("../services/orders.services")
-const { sendMail } = require("../utils/mailhelper")
-const cartsService = require("../services/cart.service")
+const ordersService = require("../services/orders.services");
+const { sendMail } = require("../utils/mailhelper");
+const cartsService = require("../services/cart.service");
 
 exports.createOrder = async (req, res) => {
+    try{
+        const UserId = req.user.id;
+        const { contactDetails, shippingAddress } = req.body;
 
-    const UserId = req.user.id;
-    const { contactDetails, shippingAddress } = req.body;
+        if (!contactDetails == 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid contact details"
+            });
+        }
 
-    if (contactDetails == 0) {
-        return res.json({
+        if (!shippingAddress == 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid shipping address"
+            });
+        }
+
+        const newOrder = await ordersService.createOrder(UserId, contactDetails, shippingAddress);
+
+        if (!newOrder) {
+            return res.status(400).json({
+                success: false,
+                message: "Your cart is empty"
+            });
+        }
+
+        try{
+            await sendMail("ajishinisekar@gmail.com");
+        } catch (mailError) {
+            console.log("Email sending failed:", mailError);
+        }
+
+        res.status(201).json({
+            success: true,
+            message: "Order placed successfully",
+            data: newOrder
+        });
+
+    } catch (err) {
+        return res.status(500).json({
             success: false,
-            message: "Enter a valid contact details"
+            message: "Error while creating order"
         });
     }
-
-    if (shippingAddress == 0) {
-        return res.json({
-            success: false,
-            message: "Enter a valid shipping address"
-        });
-    }
-
-    const newOrder = await ordersService.createOrder(UserId, contactDetails, shippingAddress);
-
-    if (!newOrder) {
-        return res.json({
-            success: false,
-            message: "Your cart is empty"
-        });
-    }
-
-    await sendMail("ajishinisekar@gmail.com");
-
-    res.json({
-        success: true,
-        message: "Order placed successfully",
-        data: newOrder
-    });
-}
+};
 
 exports.findOrders = async (req, res) => {
-    const UserId = req.user.id;
+    try {
+        const userId = req.user.id;
 
-    const orders = await ordersService.findOrders(UserId)
-    res.json({
-        success: true,
-        data: orders
-    });
-}
+        const orders = await ordersService.findOrders(userId);
+
+        return res.status(200).json({
+            success: true,
+            data: orders
+        });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: "Error while fetching orders"
+        });
+    }  
+};
 
 exports.findOrderById = async (req, res) => {
-    const UserId = req.user.id;
-    const orderId = req.params.id;
+    try {
+        const userId = req.user.id;
+        const orderId = req.params.id;
 
-    const order = await ordersService.findOrderById(UserId, orderId)
-    res.json({
-        success: true,
-        data: order
-    });
-}
+        const order = await ordersService.findOrderById(userId, orderId);
 
-exports.cancelOrder = async (req, res) => {
-    const UserId = req.user.id;
-    const orderId = req.params.id;
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            });
+        }
 
-    const order = await ordersService.cancelOrder(UserId, orderId)
+        return res.status(200).json({
+            success: true,
+            data: order
+        });
 
-    if (!order) {
-        return res.json({
+    } catch (err) {
+        return res.status(500).json({
             success: false,
-            message: "Order not found"
+            message: "Error while fetching order"
         });
     }
+};
 
-    res.json({
-        success: true,
-        message: "Order cancelled successsfully",
-        data: order
-    });
-}
+exports.cancelOrder = async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const orderId = req.params.id;
+
+        const order = await ordersService.cancelOrder(userId, orderId);
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Order cancelled successfully",
+            data: order
+        });
+
+    } catch (err) {
+        console.log("Cancel order error:", err);
+        return res.status(500).json({
+            success: false,
+            message: "Error while cancelling order"
+        });
+    }
+};
 
 exports.updatePaymentStatus = async (req, res) => {
+    try {
         const userId = req.user.id;
         const orderId = req.params.id;
 
         const order = await ordersService.updatePaymentStatus(userId, orderId);
 
         if (!order) {
-            return res.json({
+            return res.status(404).json({
                 success: false,
                 message: "Order not found"
             });
@@ -95,9 +141,16 @@ exports.updatePaymentStatus = async (req, res) => {
 
         await cartsService.emptyCart(userId);
 
-        res.json({
+        return res.status(200).json({
             success: true,
             message: "Payment successful",
             data: order
         });
+
+    } catch (err) {
+        return res.status(500).json({
+            success: false,
+            message: "Error while updating payment status"
+        });
+    }
 };

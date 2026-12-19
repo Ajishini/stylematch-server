@@ -1,67 +1,123 @@
-const categoryService = require("../services/categories.service")
+const categoryService = require("../services/categories.service");
 
 exports.createCategory = async(req, res) => {
-    const category = req.body;
+    try{
+        const category = req.body;
 
-    if(category.name.trim().length == 0) {
-        return res.json({
+        if(category.name.trim().length == 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid category name"
+            });
+        }
+
+        if(category.image.trim().length == 0) {
+            return res.status(400).json({
+                success: false,
+                message: "provide a valid image url"
+            });
+        }
+
+        const newCategory = await categoryService.createCategory(category);
+        res.status(201).json({
+            success: true,
+            todo: newCategory
+        });
+
+    } catch (err) {
+        res.status(500).json({
             success: false,
-            message: "Enter a valid category name"
+            message: "Error while creating category",
+            error: err.message
         });
     }
-
-    if(category.image.trim().length == 0) {
-        return res.json({
-            success: false,
-            message: "provide a valid image url"
-        });
-    }
-
-    const newCategory = await categoryService.createCategory(category);
-    res.json({
-        success: true,
-        todo: newCategory
-    });
-}
+};
 
 exports.findCategory = async(req,res) => {
-    const categories = await categoryService.findCategory()
-    res.json({
-        sucess: true,
-        data: categories
-    })
-}
+    try {
+        const categories = await categoryService.findCategory();
+
+        res.status(200).json({
+            success: true,
+            data: categories
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Error while fetching categories",
+            error: err.message
+        });
+    }
+};
 
 exports.updateCategory = async(req,res) => {
-    const id = req.params.id;
-    const category = req.body;
+    try {
+        const id = req.params.id;
+        const category = req.body;
 
-    if(category.name.trim().length == 0) {
-        res.json({
+        if (category.name.trim().length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid category name"
+            });
+        }
+
+        if (category.image.trim().length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Provide a valid image URL"
+            });
+        }
+
+        const updatedCategory = await categoryService.updateCategory(id, category);
+
+        if (!updatedCategory) {
+            return res.status(404).json({
+                success: false,
+                message: "Category not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Category updated successfully",
+            data: updatedCategory
+        });
+
+    } catch (err) {
+        res.status(500).json({
             success: false,
-            message: "Enter a valid category name"
+            message: "Error while updating category",
+            error: err.message
         });
     }
-
-    if(category.image.trim().length == 0) {
-        res.json({
-            success: false,
-            message: "Image"
-        });
-    }
-
-    const updatedcategory = await categoryService.updateCategory(id, category)
-    res.json({
-        success: true,
-        message: "Category updated successfully",
-        data: updatedcategory
-    });
-}
+};
 
 exports.deleteCategory = async(req,res) => {
-    const id = req.params.id;
-    const deletecategory = await categoryService.deleteCategory(id)
-    res.json({
-        data: deletecategory
-    })
-}
+    try {
+        const id = req.params.id;
+
+        const deletedCategory = await categoryService.deleteCategory(id);
+
+        if (!deletedCategory) {
+            return res.status(404).json({
+                success: false,
+                message: "Category not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Category deleted successfully",
+            data: deletedCategory
+        });
+
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Error while deleting category",
+            error: err.message
+        });
+    }
+};

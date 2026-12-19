@@ -1,4 +1,4 @@
-const WishlistModel = require("../models/wishlist.model")
+const WishlistModel = require("../models/wishlist.model");
 
 exports.addToWishlist = async(userId, productId) => {
 
@@ -26,16 +26,18 @@ exports.addToWishlist = async(userId, productId) => {
 
     await wishlist.save();
     return wishlist;
-}
+};
 
 exports.findWishlist = async(userId) => {
+
     const findwishlist = await WishlistModel.findOne({ user: userId })
         .populate("items.product");
 
     return findwishlist;
-}
+};
 
 exports.removeFromWishlist = async(userId, productId) => {
+
     const wishlist = await WishlistModel.findOne({ user: userId });
 
     if (!wishlist) {
@@ -48,4 +50,4 @@ exports.removeFromWishlist = async(userId, productId) => {
 
     await wishlist.save();
     return wishlist;
-}
+};

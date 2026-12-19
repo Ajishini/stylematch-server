@@ -1,7 +1,7 @@
 const CartModel = require("../models/cart.model")
 
 exports.addToCart = async(userId, productId, quantity) => {
-console.log({userId, productId, quantity})
+
     let cart = await CartModel.findOne({ user: userId });
 
     if(!cart) {
@@ -27,7 +27,7 @@ console.log({userId, productId, quantity})
 
     await cart.save();
     return cart;
-}
+};
 
 exports.findCart = async(userId) => {
    
@@ -35,29 +35,23 @@ exports.findCart = async(userId) => {
         .populate("items.product");
 
     return findcart;
-}
+};
 
 exports.getCartForUpdate = async(userId) => {
    
     const findcart = await CartModel.findOne({ user: userId })
 
     return findcart;
-}
+};
 
 exports.updateCart = async(id, product) => {
-    console.log(id)
-    try{
-        console.log(product);
+
         const updatedCart = await CartModel.findOneAndUpdate({user: id}, product, {new: true});
         return updatedCart;
-    }
-    catch(err) {
-        console.log(err);
-        throw err;
-    }
 };
 
 exports.removeFromCart = async(userId, productId) => {
+
     const cart = await CartModel.findOne({ user: userId });
 
     if(!cart){
@@ -70,11 +64,17 @@ exports.removeFromCart = async(userId, productId) => {
 
     await cart.save();
     return cart;
-}
+};
 
 exports.emptyCart = async (userId) => {
+
     const cart = await CartModel.findOne({ user: userId });
+
+    if(!cart){
+        return null;
+    }
 
     cart.items = [];
     await cart.save();
-}
+    return cart;
+};

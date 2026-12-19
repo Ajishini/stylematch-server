@@ -41,7 +41,7 @@ exports.findProduct = async(limit, search, category) => {
     }
 };
 
-exports.updateProduct = async(id,product) => {
+exports.updateProduct = async(id, product) => {
     try{
         const updatedProduct = await ProductModel.findByIdAndUpdate(id, product, {new:true});
         return updatedProduct;
