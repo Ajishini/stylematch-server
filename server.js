@@ -30,10 +30,10 @@ mongoose.connect(MONGODB_URL)
 .then(() => {
     console.log("Database connected successfully");
 
-    app.listen( 8000, () => {
-        console.log("server connected to listen on port:8000");
+    app.listen(8000, () => {
+        console.log("Server listening on port 8000");
     });
 })
 .catch((err) => {
-    console.log("Error while connected to database", err);
+    console.log("Database connection error:", err.message);
 });

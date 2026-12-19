@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const JWT_SECRECT = process.env.JWT_SECERET;
+const JWT_SECRET = process.env.JWT_SECRET;
 
 exports.verify = (req, res, next) => {
     try {
@@ -12,7 +12,7 @@ exports.verify = (req, res, next) => {
             });
         }
      
-        const user = jwt.verify(token, JWT_SECRECT);
+        const user = jwt.verify(token, JWT_SECRET);
 
             req.user = user;
 

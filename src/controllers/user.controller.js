@@ -2,7 +2,7 @@ const userService = require("../services/users.service");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 
-const JWT_SECRECT = process.env.JWT_SECERET
+const JWT_SECRET = process.env.JWT_SECRET;
 
 exports.createUser = async(req, res) => {
     try{
@@ -40,8 +40,8 @@ exports.createUser = async(req, res) => {
                 email: newUser.email,
                 role: newUser.role
             }, 
-            JWT_SECRECT, 
-            { expiresIn: '1m' }
+            JWT_SECRET, 
+            { expiresIn: '10h' }
         );
 
         return res.status(201).json({
@@ -57,9 +57,12 @@ exports.createUser = async(req, res) => {
         });
  
     } catch(err) {
+        console.log("Signup controller error:", err);
+
         return res.status(500).json({
             success: false,
-            message: "Unable to create user"
+            message: "Unable to create user",
+            error: err.message
         });
     }
 };
@@ -106,7 +109,7 @@ exports.loginUser = async(req, res) => {
                 email: dbUser.email,
                 role: dbUser.role
             },
-            JWT_SECRECT,
+            JWT_SECRET,
             { expiresIn: "10h" }
         );
 
@@ -122,9 +125,12 @@ exports.loginUser = async(req, res) => {
             }
         });
     } catch(err) {
+        console.log("Login controller error:", err);
+
         return res.status(500).json({
             success: false,
-            message: "Unable to login"
+            message: "Unable to login",
+            error: err.message
         });
     }
 };

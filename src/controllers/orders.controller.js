@@ -7,14 +7,14 @@ exports.createOrder = async (req, res) => {
         const UserId = req.user.id;
         const { contactDetails, shippingAddress } = req.body;
 
-        if (!contactDetails == 0) {
+        if (contactDetails == 0) {
             return res.status(400).json({
                 success: false,
                 message: "Enter a valid contact details"
             });
         }
 
-        if (!shippingAddress == 0) {
+        if (shippingAddress == 0) {
             return res.status(400).json({
                 success: false,
                 message: "Enter a valid shipping address"
