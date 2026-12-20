@@ -1,6 +1,6 @@
 # ⚙️ StyleMatch – Fashion E-commerce Website (Backend)
 
-🔗 **Live Demo:** [Visit StyleMatch](https://stylematch-git-main-developpp.vercel.app/)
+🔗 **Live Demo:** [Visit StyleMatch](https://stylematch-client-5aqg.vercel.app/)
 
 ## 📌 Project Overview
 
@@ -103,7 +103,7 @@ My work focused on backend development, API handling, database connectivity, aut
 
 ## 🔗 Project Links
 
-- **Live Website:** [StyleMatch on Render](https://stylematch-git-main-developpp.vercel.app/)
+- **Live Website:** [StyleMatch on Render](https://stylematch-client-5aqg.vercel.app/)
 - **Source Code:** [StyleMatch on GitHub](https://github.com/Ajishini/stylematch)
 
 ---
