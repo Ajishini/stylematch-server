@@ -74,7 +74,7 @@ If the project uses Vite, run `npm run dev` instead. Check the `scripts` section
 
 StyleMatch is deployed using Render.
 
-🔗 **Live Website:** https://stylematch-git-main-developpp.vercel.app/
+🔗 **Live Website:** https://stylematch-client-5aqg.vercel.app/
 
 The project can be accessed directly through the live demo without installing it locally.
 
